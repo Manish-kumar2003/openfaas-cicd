@@ -5,19 +5,13 @@ on:
     branches:
       - main
   workflow_dispatch:
-    inputs:
-      action:
-        description: "apply or destroy"
-        required: true
-        default: apply
 
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
+  terraform:
+    runs-on: self-hosted
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+    - uses: actions/checkout@v4
 
     - name: Setup Terraform
       uses: hashicorp/setup-terraform@v3
@@ -27,11 +21,5 @@ jobs:
       working-directory: terraform
 
     - name: Terraform Apply
-      if: github.event.inputs.action != 'destroy'
       run: terraform apply -auto-approve
-      working-directory: terraform
-
-    - name: Terraform Destroy
-      if: github.event.inputs.action == 'destroy'
-      run: terraform destroy -auto-approve
       working-directory: terraform
